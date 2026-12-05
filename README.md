@@ -1,2 +1,53 @@
-# paseo-luma
+# Paseo Luma
+
 为 Paseo 的 Agent 输入框添加动态光晕与流光描边，并在新工作区呈现可自定义的交互式渐变背景。
+
+[English overview](OVERVIEW.md) · [中文介绍](OVERVIEW.zh-CN.md) · [输入框实拍](marketplace/screenshots/composer.png) · [配置面板](marketplace/screenshots/settings.png)
+
+![新工作区中的渐变背景和字符水纹](marketplace/screenshots/new-workspace.png)
+
+在桌面 Paseo 和浏览器中，Luma 会在 Agent 的真实输入框周围显示彩色光晕和渐变描边。底部光晕随当前聊天窗格铺满整行，渐变描边贴合输入框的圆角。打开对话即可看到效果。默认跟随系统的「减少动态效果」。
+
+互动背景需要 WebGL2。宽屏下「新建 Agent」草稿和「新建工作区」均可显示字符光场；窄屏网页支持「新建工作区」。进入或返回页面时，细密的字符逐行横移，约 2.6 秒后停稳。深色主题的上部接近黑色，底部的彩色灯光持续交叠流动。移动鼠标会留下一道浅水纹，点击或轻触会从落点扩散一圈涟漪。可在 Luma 设置中单独关闭「新对话互动背景」。静止模式保留整幅字符和底部柔光。
+
+## 外观设置
+
+点输入框上方的 **Luma**，或从 **设置 → 插件 → paseo-luma** 打开插件设置。可以选极光、晚霞或海湾配色，分别开关背景和描边，调整强度与动效。面板顶部提供慢速、标准、快速三档，默认使用标准速度。在桌面和网页版，输入框预览会随设置同步更新。「动画播放」可选跟随系统、始终播放或始终静止。即使系统已减少动态效果，也可以单独为 Luma 选择「始终播放」。桌面和网页默认使用「流萤光场」。它用 WebGL2 绘制带细点波纹的流光，用 Canvas 2D 绘制沿圆角移动的亮弧和靠近指针的反光。关闭动画时保留静态纹理。「流萤光场」在设备缺少 WebGL2 时显示柔和渐变。「渐变」「呼吸」「波浪」使用 WebGL2 在同一张画布绘制背景与圆角描边：渐变让色带交融，呼吸让光晕扩张再收拢，波浪让带有余光的波峰从左向右推进。这三种样式需要 WebGL2。每台设备独立保存，修改后返回对话即可查看。iOS 和 Android 原生客户端的设置作用于 Luma 按钮。
+
+桌面和网页的「新工作区渐变」提供五种底部灯光配色。默认「跟随配色」沿用当前光效外观，也可以独立选择「霓虹天际」「琥珀暮光」「松林薄雾」或「靛蓝月色」。
+
+## 从 GitHub 安装
+
+在运行 Paseo daemon 的机器上执行：
+
+```sh
+paseo plugin add git:helloduke-live/paseo-luma
+```
+
+## 本地安装
+
+在运行目标 daemon 的机器上保留整个插件目录，在 Paseo 设置中启用插件，然后运行以下命令。将第一行的路径换成插件所在的绝对路径。
+
+```sh
+paseo plugin install /absolute/path/to/paseo-luma
+paseo plugin ls paseo-luma
+```
+
+打开一个工作区里的 Agent 标签页，在输入框上方的任务和子 Agent 按钮旁找到 Luma。若客户端提示允许执行插件，核对标识 `paseo-luma` 后允许。
+
+## 管理
+
+```sh
+paseo plugin reload paseo-luma
+paseo plugin disable paseo-luma
+paseo plugin enable paseo-luma
+paseo plugin remove paseo-luma
+```
+
+目录安装直接引用源文件，卸载会移除注册并保留源目录。再次运行安装命令即可恢复。日常使用只需 Paseo，开发依赖用于类型检查。
+
+## 数据和许可
+
+客户端订阅当前主机的 Agent 目录以维护胶囊，使用 Agent ID、工作区归属、归档和运行状态。图形和动效在客户端绘制。安装包只有客户端入口，配置由 Paseo 的设备设置接口保存。桌面和网页的装饰依赖当前页面的输入框结构；Paseo 尚未提供稳定的输入框装饰接口。插件仅在能识别属于本胶囊的输入框时绘制，退出时移除装饰。
+
+Luma 按 [Apache-2.0 许可证](LICENSE) 分发。
