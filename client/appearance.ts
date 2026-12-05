@@ -1,7 +1,13 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
-const effectStyle = z.enum(["firefly", "blend", "breathe", "wave"]);
+export const effectIds = ["firefly", "blend", "breathe", "wave"] as const;
+export const paletteIds = ["aurora", "dusk", "lagoon"] as const;
+export const strengthIds = ["soft", "medium", "bright"] as const;
+export const playbackIds = ["system", "on", "off"] as const;
+export const speedIds = ["slow", "normal", "fast"] as const;
+const effectStyle = z.enum(effectIds);
+export const migrationError = "Unsupported Luma appearance settings version";
 
 export const gradientIds = ["linked", "neon", "amber", "grove", "moon"] as const;
 
@@ -11,7 +17,7 @@ export const appearance = defineSettings({
   version: 4,
   migrate(values, fromVersion) {
     if (fromVersion === 3) return values;
-    if (fromVersion !== 1 && fromVersion !== 2) throw new Error("无法迁移此外观设置版本");
+    if (fromVersion !== 1 && fromVersion !== 2) throw new Error(migrationError);
     // Both older versions had one retired default style. Keep the other named styles.
     const migrated = z
       .object({
@@ -27,15 +33,15 @@ export const appearance = defineSettings({
     return { ...rest, playback: motion ? "system" : "off" };
   },
   schema: z.object({
-    palette: z.enum(["aurora", "dusk", "lagoon"]).default("aurora"),
+    palette: z.enum(paletteIds).default("aurora"),
     workspaceGradient: z.enum(gradientIds).default("linked"),
     draftBackground: z.boolean().default(true),
     glow: z.boolean().default(true),
     rim: z.boolean().default(true),
-    playback: z.enum(["system", "on", "off"]).default("system"),
+    playback: z.enum(playbackIds).default("system"),
     effect: effectStyle.default("firefly"),
-    strength: z.enum(["soft", "medium", "bright"]).default("medium"),
-    speed: z.enum(["slow", "normal", "fast"]).default("normal"),
+    strength: z.enum(strengthIds).default("medium"),
+    speed: z.enum(speedIds).default("normal"),
   }),
 });
 export type Appearance = z.output<typeof appearance.schema>;
@@ -47,13 +53,6 @@ export const palettes = {
 } as const;
 export type ComposerAppearance = Omit<Appearance, "draftBackground" | "workspaceGradient">;
 
-export const gradientLabels = {
-  linked: "跟随配色",
-  neon: "霓虹天际",
-  amber: "琥珀暮光",
-  grove: "松林薄雾",
-  moon: "靛蓝月色",
-} as const;
 const workspaceColors = {
   neon: ["#45b8f6", "#8454ea", "#e971d4"],
   amber: ["#ffc067", "#e06e3b", "#a03c59"],

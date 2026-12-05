@@ -1,3 +1,5 @@
+import type { PluginText } from "@getpaseo/plugin";
+import { messages } from "./messages";
 import { useReducedMotion } from "./motion";
 import { appearance, intensity, palettes, period } from "./appearance";
 import { decorateComposer } from "./web";
@@ -10,7 +12,10 @@ import {
   type PluginButtonIconProps,
 } from "@getpaseo/plugin/client";
 
-export function makeLumaButton(agentId: string, openSettings: () => void): PluginButton {
+export function makeLumaButton(
+  agentId: string,
+  openSettings: () => void,
+): PluginButton<PluginText> {
   function LumaIcon({ size, theme }: PluginButtonIconProps) {
     const settings = useSettings(appearance);
     const running = useAgent(agentId, (agent) => agent.status === "running") === true;
@@ -114,7 +119,7 @@ export function makeLumaButton(agentId: string, openSettings: () => void): Plugi
   }
   return {
     label: "Luma",
-    title: "Luma 外观设置",
+    title: messages.message("buttonTitle"),
     icon: LumaIcon,
     behavior: { kind: "action", onPress: openSettings },
   };

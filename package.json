@@ -1,6 +1,6 @@
 {
   "name": "paseo-luma",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Adds animated lighting to the agent composer and interactive gradient backgrounds to New workspace in Paseo.",
   "license": "Apache-2.0",

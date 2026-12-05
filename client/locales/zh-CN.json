@@ -1,0 +1,63 @@
+{
+  "appearance": "外观",
+  "buttonTitle": "Luma 外观设置",
+  "preview": "输入框预览",
+  "previewLabel": "输入框预览，{{effect}}，{{palette}}",
+  "speedLabel": "动效速度，{{speed}}",
+  "speedTitle": "动效速度",
+  "loading": "正在读取外观设置…",
+  "settingsTitle": "外观设置",
+  "loadFailed": "读取失败",
+  "reload": "重新读取",
+  "retry": "重试",
+  "resetLabel": "恢复默认外观",
+  "reset": "恢复",
+  "saveFailed": "保存失败",
+  "migrationFailed": "无法迁移此外观设置版本",
+  "lighting": "光效外观",
+  "buttonAppearance": "Luma 按钮外观",
+  "effectLabel": "动效样式",
+  "paletteLabel": "配色",
+  "strengthLabel": "光效强度",
+  "draft": "新对话互动背景",
+  "draftHint": "进入时字符短暂横移。划过留下浅水纹，点击空白处泛起更大的涟漪。",
+  "glow": "彩色背景光晕",
+  "rim": "圆角流光描边",
+  "workspaceGradients": "新工作区渐变",
+  "playbackTitle": "播放偏好",
+  "playbackLabel": "动画播放",
+  "staticHint": "当前为静止画面。选择「始终播放」可查看所选速度。",
+  "palette": {
+    "aurora": "极光 · 青紫粉",
+    "dusk": "晚霞 · 橙粉紫",
+    "lagoon": "海湾 · 绿青蓝"
+  },
+  "strength": {
+    "soft": "柔和",
+    "medium": "标准",
+    "bright": "明亮"
+  },
+  "playback": {
+    "system": "跟随系统",
+    "on": "始终播放",
+    "off": "始终静止"
+  },
+  "effect": {
+    "firefly": "流萤光场",
+    "blend": "渐变",
+    "breathe": "呼吸",
+    "wave": "波浪"
+  },
+  "speed": {
+    "slow": "慢速",
+    "normal": "标准",
+    "fast": "快速"
+  },
+  "gradient": {
+    "linked": "跟随配色",
+    "neon": "霓虹天际",
+    "amber": "琥珀暮光",
+    "grove": "松林薄雾",
+    "moon": "靛蓝月色"
+  }
+}

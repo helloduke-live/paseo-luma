@@ -1,6 +1,6 @@
 import { useReducedMotion } from "./motion";
 import { useEffect, useMemo, useRef } from "react";
-import { useSettings, type PluginSurfaceProps } from "@getpaseo/plugin/client";
+import { useTranslation, useSettings, type PluginSurfaceProps } from "@getpaseo/plugin/client";
 import {
   SettingsAction,
   SettingsCard,
@@ -13,39 +13,19 @@ import {
   appearance,
   gradientColors,
   gradientIds,
-  gradientLabels,
+  effectIds,
+  paletteIds,
+  playbackIds,
+  speedIds,
+  strengthIds,
+  migrationError,
   palettes,
   type Appearance,
 } from "./appearance";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { decoratePreview } from "./web";
 
-const paletteOptions = [
-  { value: "aurora", label: "极光 · 青紫粉" },
-  { value: "dusk", label: "晚霞 · 橙粉紫" },
-  { value: "lagoon", label: "海湾 · 绿青蓝" },
-] as const;
-const strengthOptions = [
-  { value: "soft", label: "柔和" },
-  { value: "medium", label: "标准" },
-  { value: "bright", label: "明亮" },
-] as const;
-const playbackOptions = [
-  { value: "system", label: "跟随系统" },
-  { value: "on", label: "始终播放" },
-  { value: "off", label: "始终静止" },
-] as const;
-const effectOptions = [
-  { value: "firefly", label: "流萤光场" },
-  { value: "blend", label: "渐变" },
-  { value: "breathe", label: "呼吸" },
-  { value: "wave", label: "波浪" },
-] as const;
-const speedOptions = [
-  { value: "slow", label: "慢速" },
-  { value: "normal", label: "标准" },
-  { value: "fast", label: "快速" },
-] as const;
+import { messages } from "./messages";
 
 type Theme = PluginSurfaceProps["theme"];
 
@@ -60,11 +40,12 @@ function ComposerPreview({
   values: Appearance;
   moving: boolean;
 }) {
+  const { t } = useTranslation(messages);
   const root = useRef<View>(null);
   const card = useRef<View>(null);
   useEffect(() => decoratePreview(root.current, card.current, values, moving), [values, moving]);
-  const effect = effectOptions.find((option) => option.value === values.effect)?.label;
-  const palette = paletteOptions.find((option) => option.value === values.palette)?.label;
+  const effect = t(`effect.${values.effect}`);
+  const palette = t(`palette.${values.palette}`);
   const swatches = useMemo(
     () =>
       palettes[values.palette].map((color) => ({
@@ -80,10 +61,10 @@ function ComposerPreview({
       testID="luma-preview"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`输入框预览，${effect}，${palette}`}
+      accessibilityLabel={t("previewLabel", { effect, palette })}
       style={styles.preview}
     >
-      <Text style={styles.caption}>输入框预览</Text>
+      <Text style={styles.caption}>{t("preview")}</Text>
       <View ref={root} style={styles.previewRoot}>
         <View ref={card} style={styles.previewCard}>
           <View style={styles.previewTitle}>
@@ -112,15 +93,16 @@ function SpeedControl({
   disabled: boolean;
   onChange: (speed: Appearance["speed"]) => void;
 }) {
+  const { t } = useTranslation(messages);
   const buttons = useMemo(
     () =>
-      speedOptions.map((option) => {
-        const selected = value === option.value;
+      speedIds.map((id) => {
+        const selected = value === id;
         return {
-          label: option.label,
-          value: option.value,
+          label: t(`speed.${id}`),
+          value: id,
           state: { selected, disabled },
-          press: () => onChange(option.value),
+          press: () => onChange(id),
           style: ({ pressed }: { pressed: boolean }) => [
             styles.segment,
             selected && styles.selected,
@@ -129,7 +111,7 @@ function SpeedControl({
           labelStyle: selected ? styles.selectedLabel : styles.segmentLabel,
         };
       }),
-    [value, disabled, onChange, styles],
+    [value, disabled, onChange, styles, t],
   );
   return (
     <View style={styles.speedTrack}>
@@ -137,7 +119,7 @@ function SpeedControl({
         <Pressable
           key={button.value}
           accessibilityRole="button"
-          accessibilityLabel={`动效速度，${button.label}`}
+          accessibilityLabel={t("speedLabel", { speed: button.label })}
           accessibilityState={button.state}
           disabled={disabled}
           onPress={button.press}
@@ -163,6 +145,7 @@ function WorkspaceGradients({
   disabled: boolean;
   onChange: (gradient: Appearance["workspaceGradient"]) => void;
 }) {
+  const { t } = useTranslation(messages);
   const choices = useMemo(
     () =>
       gradientIds.map((id) => {
@@ -193,7 +176,7 @@ function WorkspaceGradients({
         <Pressable
           key={choice.id}
           accessibilityRole="button"
-          accessibilityLabel={gradientLabels[choice.id]}
+          accessibilityLabel={t(`gradient.${choice.id}`)}
           accessibilityState={choice.state}
           disabled={disabled}
           onPress={choice.choose}
@@ -201,7 +184,7 @@ function WorkspaceGradients({
         >
           <View style={choice.strip} />
           <View style={styles.gradientLabel}>
-            <Text style={styles.gradientName}>{gradientLabels[choice.id]}</Text>
+            <Text style={styles.gradientName}>{t(`gradient.${choice.id}`)}</Text>
             {choice.selected && <Text style={styles.gradientName}>✓</Text>}
           </View>
         </Pressable>
@@ -263,7 +246,7 @@ function createStyles({ colors }: Theme) {
       justifyContent: "space-between",
       gap: 4,
     },
-    gradientName: { color: colors.foreground, fontSize: 12 },
+    gradientName: { flexShrink: 1, color: colors.foreground, fontSize: 12 },
     speedTrack: {
       backgroundColor: colors.surface2,
       flexDirection: "row",
@@ -290,6 +273,16 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const reduced = useReducedMotion();
   const state = useSettings(appearance);
+  const { t } = useTranslation(messages);
+  const options = useMemo(
+    () => ({
+      effect: effectIds.map((value) => ({ value, label: t(`effect.${value}`) })),
+      palette: paletteIds.map((value) => ({ value, label: t(`palette.${value}`) })),
+      strength: strengthIds.map((value) => ({ value, label: t(`strength.${value}`) })),
+      playback: playbackIds.map((value) => ({ value, label: t(`playback.${value}`) })),
+    }),
+    [t],
+  );
   const controls = useMemo(() => {
     function field<K extends keyof Appearance>(key: K) {
       return (value: Appearance[K]) => {
@@ -309,14 +302,17 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
       speed: field("speed"),
     };
   }, [state]);
-  if (state.status === "loading") return <SettingsRow label="正在读取外观设置…" />;
+  if (state.status === "loading") return <SettingsRow label={t("loading")} />;
   if (state.status !== "ready")
     return (
-      <SettingsSection title="外观设置">
-        <SettingsRow label="读取失败" error={state.error} />
-        <SettingsAction label="重新读取" actionLabel="重试" onPress={state.reload} />
+      <SettingsSection title={t("settingsTitle")}>
+        <SettingsRow
+          label={t("loadFailed")}
+          error={state.error === migrationError ? t("migrationFailed") : state.error}
+        />
+        <SettingsAction label={t("reload")} actionLabel={t("retry")} onPress={state.reload} />
         {state.status === "invalid" && (
-          <SettingsAction label="恢复默认外观" actionLabel="恢复" onPress={state.reset} />
+          <SettingsAction label={t("resetLabel")} actionLabel={t("reset")} onPress={state.reset} />
         )}
       </SettingsSection>
     );
@@ -331,7 +327,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           moving={values.playback === "on" || (values.playback === "system" && !reduced)}
         />
       )}
-      <SettingsSection title="动效速度">
+      <SettingsSection title={t("speedTitle")}>
         <SpeedControl
           styles={styles}
           value={values.speed}
@@ -339,35 +335,35 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           onChange={controls.speed}
         />
       </SettingsSection>
-      <SettingsSection title={web ? "光效外观" : "Luma 按钮外观"}>
+      <SettingsSection title={web ? t("lighting") : t("buttonAppearance")}>
         <SettingsCard>
           {web && (
             <SettingsSelect
-              label="动效样式"
-              options={effectOptions}
+              label={t("effectLabel")}
+              options={options.effect}
               value={values.effect}
               disabled={saving}
               onValueChange={controls.effect}
             />
           )}
           <SettingsSelect
-            label="配色"
-            options={paletteOptions}
+            label={t("paletteLabel")}
+            options={options.palette}
             value={values.palette}
             disabled={saving}
             onValueChange={controls.palette}
           />
           <SettingsSelect
-            label="光效强度"
-            options={strengthOptions}
+            label={t("strengthLabel")}
+            options={options.strength}
             value={values.strength}
             disabled={saving}
             onValueChange={controls.strength}
           />
           {web && (
             <SettingsSwitch
-              label="新对话互动背景"
-              hint="进入时字符短暂横移。划过留下浅水纹，点击空白处泛起更大的涟漪。"
+              label={t("draft")}
+              hint={t("draftHint")}
               value={values.draftBackground}
               disabled={saving}
               onValueChange={controls.draftBackground}
@@ -375,7 +371,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           )}
           {web && (
             <SettingsSwitch
-              label="彩色背景光晕"
+              label={t("glow")}
               value={values.glow}
               disabled={saving}
               onValueChange={controls.glow}
@@ -383,7 +379,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           )}
           {web && (
             <SettingsSwitch
-              label="圆角流光描边"
+              label={t("rim")}
               value={values.rim}
               disabled={saving}
               onValueChange={controls.rim}
@@ -392,7 +388,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
         </SettingsCard>
       </SettingsSection>
       {web && (
-        <SettingsSection title="新工作区渐变">
+        <SettingsSection title={t("workspaceGradients")}>
           <WorkspaceGradients
             styles={styles}
             palette={values.palette}
@@ -402,23 +398,23 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           />
         </SettingsSection>
       )}
-      <SettingsSection title="播放偏好">
+      <SettingsSection title={t("playbackTitle")}>
         <SettingsCard>
           <SettingsSelect
-            label="动画播放"
+            label={t("playbackLabel")}
             hint={
               values.playback === "off" || (values.playback === "system" && reduced)
-                ? "当前为静止画面。选择「始终播放」可查看所选速度。"
+                ? t("staticHint")
                 : undefined
             }
-            options={playbackOptions}
+            options={options.playback}
             value={values.playback}
             disabled={saving}
             onValueChange={controls.playback}
           />
           <SettingsAction
-            label="恢复默认外观"
-            actionLabel="恢复"
+            label={t("resetLabel")}
+            actionLabel={t("reset")}
             disabled={saving}
             onPress={state.reset}
           />
@@ -426,9 +422,9 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
       </SettingsSection>
       {state.saveError && (
         <SettingsAction
-          label="保存失败"
+          label={t("saveFailed")}
           hint={state.saveError}
-          actionLabel="重新读取"
+          actionLabel={t("reload")}
           onPress={state.reload}
         />
       )}

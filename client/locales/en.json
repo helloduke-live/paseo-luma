@@ -1,0 +1,63 @@
+{
+  "appearance": "Appearance",
+  "buttonTitle": "Luma appearance settings",
+  "preview": "Composer preview",
+  "previewLabel": "Composer preview, {{effect}}, {{palette}}",
+  "speedLabel": "Animation speed, {{speed}}",
+  "speedTitle": "Animation speed",
+  "loading": "Loading appearance settings…",
+  "settingsTitle": "Appearance settings",
+  "loadFailed": "Couldn’t load settings",
+  "reload": "Reload settings",
+  "retry": "Retry",
+  "resetLabel": "Restore default appearance",
+  "reset": "Restore",
+  "saveFailed": "Couldn’t save settings",
+  "migrationFailed": "This version of the appearance settings cannot be migrated.",
+  "lighting": "Lighting",
+  "buttonAppearance": "Luma button appearance",
+  "effectLabel": "Effect",
+  "paletteLabel": "Palette",
+  "strengthLabel": "Intensity",
+  "draft": "Interactive draft background",
+  "draftHint": "Letters slide into place. Move the pointer to leave a wake, or click the background for a wider ripple.",
+  "glow": "Composer glow",
+  "rim": "Animated border",
+  "workspaceGradients": "New workspace gradient",
+  "playbackTitle": "Playback preferences",
+  "playbackLabel": "Animation playback",
+  "staticHint": "Motion is off. Choose “Always animate” to see the selected speed.",
+  "palette": {
+    "aurora": "Aurora · teal, violet, pink",
+    "dusk": "Sunset · orange, pink, violet",
+    "lagoon": "Lagoon · green, cyan, blue"
+  },
+  "strength": {
+    "soft": "Soft",
+    "medium": "Standard",
+    "bright": "Bright"
+  },
+  "playback": {
+    "system": "Follow system",
+    "on": "Always animate",
+    "off": "Always still"
+  },
+  "effect": {
+    "firefly": "Fireflies",
+    "blend": "Gradient",
+    "breathe": "Breathing",
+    "wave": "Waves"
+  },
+  "speed": {
+    "slow": "Slow",
+    "normal": "Standard",
+    "fast": "Fast"
+  },
+  "gradient": {
+    "linked": "Match palette",
+    "neon": "Neon sky",
+    "amber": "Amber dusk",
+    "grove": "Forest mist",
+    "moon": "Indigo moon"
+  }
+}

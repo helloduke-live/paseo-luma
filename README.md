@@ -2,7 +2,11 @@
 
 为 Paseo 的 Agent 输入框添加动态光晕与流光描边，并在新工作区呈现可自定义的交互式渐变背景。
 
-[English overview](OVERVIEW.md) · [中文介绍](OVERVIEW.zh-CN.md) · [输入框实拍](marketplace/screenshots/composer.png) · [配置面板](marketplace/screenshots/settings.png)
+[English overview](OVERVIEW.md) · [中文介绍](OVERVIEW.zh-CN.md) · [输入框实拍](marketplace/screenshots/composer.png) · [中文面板](marketplace/screenshots/settings.png) · [English settings](marketplace/screenshots/settings-en.png)
+
+**平台支持**　桌面端和网页端可显示输入框光晕和流光描边，支持 WebGL2 的手机浏览器也可显示「新工作区」互动背景。iOS 和 Android 原生应用目前仅支持 Luma 按钮扫光，开启动画后可在 Agent 开始运行时看到。
+
+**Platform support**　Desktop and web support composer lighting. Mobile browsers with WebGL2 also support the interactive New workspace background. In the native iOS and Android apps, the only animation is a sweep across the Luma button when an agent starts running and motion is enabled.
 
 ![新工作区中的渐变背景和字符水纹](marketplace/screenshots/new-workspace.png)
 
@@ -12,7 +16,7 @@
 
 ## 外观设置
 
-点输入框上方的 **Luma**，或从 **设置 → 插件 → paseo-luma** 打开插件设置。可以选极光、晚霞或海湾配色，分别开关背景和描边，调整强度与动效。面板顶部提供慢速、标准、快速三档，默认使用标准速度。在桌面和网页版，输入框预览会随设置同步更新。「动画播放」可选跟随系统、始终播放或始终静止。即使系统已减少动态效果，也可以单独为 Luma 选择「始终播放」。桌面和网页默认使用「流萤光场」。它用 WebGL2 绘制带细点波纹的流光，用 Canvas 2D 绘制沿圆角移动的亮弧和靠近指针的反光。关闭动画时保留静态纹理。「流萤光场」在设备缺少 WebGL2 时显示柔和渐变。「渐变」「呼吸」「波浪」使用 WebGL2 在同一张画布绘制背景与圆角描边：渐变让色带交融，呼吸让光晕扩张再收拢，波浪让带有余光的波峰从左向右推进。这三种样式需要 WebGL2。每台设备独立保存，修改后返回对话即可查看。iOS 和 Android 原生客户端的设置作用于 Luma 按钮。
+设置面板跟随 Paseo 的界面语言，支持简体中文和英文，其他语言显示英文。点输入框上方的 **Luma**，或从 **设置 → 插件 → paseo-luma** 打开插件设置。可以选极光、晚霞或海湾配色，分别开关背景和描边，调整强度与动效。面板顶部提供慢速、标准、快速三档，默认使用标准速度。在桌面和网页版，输入框预览会随设置同步更新。「动画播放」可选跟随系统、始终播放或始终静止。即使系统已减少动态效果，也可以单独为 Luma 选择「始终播放」。桌面和网页默认使用「流萤光场」。它用 WebGL2 绘制带细点波纹的流光，用 Canvas 2D 绘制沿圆角移动的亮弧和靠近指针的反光。关闭动画时保留静态纹理。「流萤光场」在设备缺少 WebGL2 时显示柔和渐变。「渐变」「呼吸」「波浪」使用 WebGL2 在同一张画布绘制背景与圆角描边：渐变让色带交融，呼吸让光晕扩张再收拢，波浪让带有余光的波峰从左向右推进。这三种样式需要 WebGL2。每台设备独立保存，修改后返回对话即可查看。
 
 桌面和网页的「新工作区渐变」提供五种底部灯光配色。默认「跟随配色」沿用当前光效外观，也可以独立选择「霓虹天际」「琥珀暮光」「松林薄雾」或「靛蓝月色」。
 
