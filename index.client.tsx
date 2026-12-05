@@ -3,6 +3,7 @@ import { DraftBackground, NewWorkspaceBackground } from "./client/draft-backgrou
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { makeLumaButton } from "./client/luma-button";
 
+import { MobileWorkspaceLight } from "./client/mobile-light";
 import { messages } from "./client/messages";
 import { AppearanceSettings } from "./client/settings";
 
@@ -16,6 +17,8 @@ export default function contribute(client: PluginClientContext) {
   if (Platform.OS === "web") {
     client.addComposerItem({ id: "draft-background", Component: DraftBackground });
     client.addNewWorkspaceItem({ id: "workspace-background", Component: NewWorkspaceBackground });
+  } else {
+    client.addNewWorkspaceItem({ id: "workspace-background", Component: MobileWorkspaceLight });
   }
   const lifetime = new AbortController();
   const pills = new Map<string, { workspaceId: string; remove: () => void }>();

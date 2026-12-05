@@ -8,7 +8,7 @@ New workspace has five gradient choices. The default follows the composer palett
 
 ## Compatibility
 
-The manifest requires Paseo 0.18.2 or later. The desktop and browser effects were tested with Paseo 0.19.1. The interactive background requires WebGL2. Wide layouts also show the background in new agent drafts. On narrow web layouts it appears in New workspace. In the native iOS and Android apps, the only animation is a sweep across the Luma button when an agent starts running and motion is enabled.
+The manifest requires Paseo 0.18.2 or later. The desktop and browser effects were tested with Paseo 0.19.1. The interactive background requires WebGL2. Wide layouts also show the background in new agent drafts. On narrow web layouts it appears in New workspace. On iOS and Android, New workspace has a soft light band that ripples where you tap. With motion enabled, the Luma button breathes while the agent is idle and sweeps while it runs. The shared appearance panel previews the effects for your device.
 
 ## Data and setup
 

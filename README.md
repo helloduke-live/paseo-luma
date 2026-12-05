@@ -2,9 +2,9 @@
 
 Luma adds a moving halo and a fine illuminated border to the agent composer in Paseo. Open **New workspace** to see rows of characters drift into place above a band of colored light. Move the pointer to leave a wake, or click or tap to send a ripple through the letters.
 
-[简体中文](README.zh-CN.md) · [Composer screenshot](marketplace/screenshots/composer.png) · [Settings screenshot](marketplace/screenshots/settings-en.png)
+[简体中文](README.zh-CN.md) · [Composer screenshot](marketplace/screenshots/composer.png) · [Settings screenshot](marketplace/screenshots/settings-en.png) · [Android settings](marketplace/screenshots/mobile-settings.png)
 
-**Platform support.** Desktop and web support composer lighting. Mobile browsers with WebGL2 also support the interactive New workspace background. In the native iOS and Android apps, the only animation is a sweep across the Luma button when an agent starts running and motion is enabled.
+**Platform support.** Desktop and web support composer lighting. Mobile browsers with WebGL2 also support the interactive New workspace background. On iOS and Android, New workspace has a soft light band that ripples where you tap. With motion enabled, the Luma button breathes while the agent is idle and sweeps while it runs. The shared appearance panel previews the effects for your device.
 
 ![Interactive letters and colored light in New workspace](marketplace/screenshots/new-workspace.png)
 
