@@ -2,9 +2,9 @@
 
 为 Paseo 的 Agent 输入框添加动态光晕与流光描边，并在新工作区呈现可自定义的交互式渐变背景。
 
-[English](README.md) · [中文介绍](OVERVIEW.zh-CN.md) · [输入框实拍](marketplace/screenshots/composer.png) · [中文面板](marketplace/screenshots/settings.png) · [Android 面板](marketplace/screenshots/mobile-settings.png)
+[English](README.md) · [中文介绍](OVERVIEW.zh-CN.md) · [输入框实拍](marketplace/screenshots/composer.png) · [中文面板](marketplace/screenshots/settings.png)
 
-**平台支持**　桌面端和网页端可显示输入框光晕和流光描边，支持 WebGL2 的手机浏览器也可显示「新工作区」互动背景。iOS 和 Android 原生端在「新工作区」显示柔光带，轻触会从落点泛起涟漪。启用动画时，Luma 按钮在 Agent 空闲时呼吸，运行时循环扫光。两端共用外观面板，可预览当前设备的效果。
+**平台支持**　桌面端和网页端可显示输入框光晕和流光描边，支持 WebGL2 的手机浏览器也可显示「新工作区」互动背景。iOS 和 Android 原生应用目前仅支持 Luma 按钮扫光，开启动画后可在 Agent 开始运行时看到。
 
 ![新工作区中的渐变背景和字符水纹](marketplace/screenshots/new-workspace.png)
 

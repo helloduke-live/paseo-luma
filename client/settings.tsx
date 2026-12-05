@@ -25,7 +25,6 @@ import {
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { decoratePreview } from "./web";
 
-import { MobileGem, MobileLightBand } from "./mobile-light";
 import { messages } from "./messages";
 
 type Theme = PluginSurfaceProps["theme"];
@@ -152,11 +151,10 @@ function WorkspaceGradients({
       gradientIds.map((id) => {
         const selected = value === id;
         const colors = gradientColors(id, palette);
-        const gradient = `linear-gradient(105deg, ${colors.join(", ")})`;
-        const strip =
-          Platform.OS === "web"
-            ? { backgroundColor: colors[0], backgroundImage: gradient }
-            : { backgroundColor: colors[0], experimental_backgroundImage: gradient };
+        const strip = {
+          backgroundColor: colors[0],
+          backgroundImage: `linear-gradient(105deg, ${colors.join(", ")})`,
+        };
         return {
           id,
           selected,
@@ -208,11 +206,6 @@ function createStyles({ colors }: Theme) {
       paddingTop: 14,
       paddingBottom: 20,
       gap: 26,
-    },
-    mobilePreviewHeading: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
     },
     previewRoot: { width: "100%", maxWidth: 420, alignSelf: "center" },
     previewCard: {
@@ -327,20 +320,12 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
   const web = Platform.OS === "web";
   return (
     <View style={styles.panel}>
-      {web ? (
+      {web && (
         <ComposerPreview
           styles={styles}
           values={values}
           moving={values.playback === "on" || (values.playback === "system" && !reduced)}
         />
-      ) : (
-        <View style={styles.preview}>
-          <View style={styles.mobilePreviewHeading}>
-            <Text style={styles.caption}>{t("mobilePreview")}</Text>
-            <MobileGem values={values} running size={22} />
-          </View>
-          {values.draftBackground && <MobileLightBand values={values} />}
-        </View>
       )}
       <SettingsSection title={t("speedTitle")}>
         <SpeedControl
@@ -350,7 +335,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           onChange={controls.speed}
         />
       </SettingsSection>
-      <SettingsSection title={t("lighting")}>
+      <SettingsSection title={web ? t("lighting") : t("buttonAppearance")}>
         <SettingsCard>
           {web && (
             <SettingsSelect
@@ -375,13 +360,15 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
             disabled={saving}
             onValueChange={controls.strength}
           />
-          <SettingsSwitch
-            label={web ? t("draft") : t("mobileLight")}
-            hint={web ? t("draftHint") : t("mobileHint")}
-            value={values.draftBackground}
-            disabled={saving}
-            onValueChange={controls.draftBackground}
-          />
+          {web && (
+            <SettingsSwitch
+              label={t("draft")}
+              hint={t("draftHint")}
+              value={values.draftBackground}
+              disabled={saving}
+              onValueChange={controls.draftBackground}
+            />
+          )}
           {web && (
             <SettingsSwitch
               label={t("glow")}
@@ -400,15 +387,17 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
           )}
         </SettingsCard>
       </SettingsSection>
-      <SettingsSection title={t("workspaceGradients")}>
-        <WorkspaceGradients
-          styles={styles}
-          palette={values.palette}
-          value={values.workspaceGradient}
-          disabled={saving}
-          onChange={controls.workspaceGradient}
-        />
-      </SettingsSection>
+      {web && (
+        <SettingsSection title={t("workspaceGradients")}>
+          <WorkspaceGradients
+            styles={styles}
+            palette={values.palette}
+            value={values.workspaceGradient}
+            disabled={saving}
+            onChange={controls.workspaceGradient}
+          />
+        </SettingsSection>
+      )}
       <SettingsSection title={t("playbackTitle")}>
         <SettingsCard>
           <SettingsSelect

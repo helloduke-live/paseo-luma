@@ -15,6 +15,7 @@
   "saveFailed": "Couldn’t save settings",
   "migrationFailed": "This version of the appearance settings cannot be migrated.",
   "lighting": "Lighting",
+  "buttonAppearance": "Luma button appearance",
   "effectLabel": "Effect",
   "paletteLabel": "Palette",
   "strengthLabel": "Intensity",
@@ -58,8 +59,5 @@
     "amber": "Amber dusk",
     "grove": "Forest mist",
     "moon": "Indigo moon"
-  },
-  "mobilePreview": "Mobile effects preview",
-  "mobileLight": "New workspace light band",
-  "mobileHint": "Tap the light band to send a ripple from your fingertip."
+  }
 }

@@ -1,5 +1,4 @@
 import type { PluginText } from "@getpaseo/plugin";
-import { MobileGem } from "./mobile-light";
 import { messages } from "./messages";
 import { useReducedMotion } from "./motion";
 import { appearance, intensity, palettes, period } from "./appearance";
@@ -118,17 +117,10 @@ export function makeLumaButton(
       </View>
     );
   }
-  function NativeLumaIcon({ size }: PluginButtonIconProps) {
-    const state = useSettings(appearance);
-    const running = useAgent(agentId, (agent) => agent.status === "running") === true;
-    return state.status === "ready" ? (
-      <MobileGem values={state.values} running={running} size={size} />
-    ) : null;
-  }
   return {
     label: "Luma",
     title: messages.message("buttonTitle"),
-    icon: Platform.OS === "web" ? LumaIcon : NativeLumaIcon,
+    icon: LumaIcon,
     behavior: { kind: "action", onPress: openSettings },
   };
 }
