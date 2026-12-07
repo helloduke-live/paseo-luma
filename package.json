@@ -17,6 +17,7 @@
     "README.zh-CN.md",
     "OVERVIEW.md",
     "OVERVIEW.zh-CN.md",
+    "assets/icon.png",
     "marketplace/screenshots"
   ],
   "type": "module",

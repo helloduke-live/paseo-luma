@@ -1,6 +1,7 @@
 {
   "id": "paseo-luma",
   "name": "Luma",
+  "icon": "assets/icon.png",
   "description": "Adds animated lighting to the agent composer and interactive gradient backgrounds to New workspace in Paseo.",
   "requirements": {
     "paseo": ">=0.18.2"
