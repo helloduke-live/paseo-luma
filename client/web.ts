@@ -358,26 +358,38 @@ function mountOptics(
   viewport.observe(card);
   doc.addEventListener("visibilitychange", sync);
   const pointerTarget = lane ?? root.parentElement;
-  if (moving) {
-    pointerTarget?.addEventListener("pointermove", pointer);
-    pointerTarget?.addEventListener("pointerleave", leave);
+  function setPointerTracking(enable: boolean) {
+    if (enable) {
+      pointerTarget?.addEventListener("pointermove", pointer);
+      pointerTarget?.addEventListener("pointerleave", leave);
+    } else {
+      pointerTarget?.removeEventListener("pointermove", pointer);
+      pointerTarget?.removeEventListener("pointerleave", leave);
+    }
   }
-  return () => {
+  if (moving) setPointerTracking(true);
+  function dispose() {
     disposed = true;
     sync();
     sizes.disconnect();
     viewport.disconnect();
     doc.removeEventListener("visibilitychange", sync);
-    if (moving) {
-      pointerTarget?.removeEventListener("pointermove", pointer);
-      pointerTarget?.removeEventListener("pointerleave", leave);
-    }
+    if (moving) setPointerTracking(false);
     surface?.removeEventListener("webglcontextlost", lost);
     surface?.removeEventListener("webglcontextrestored", restored);
     field?.dispose();
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     surface?.remove();
     rim?.remove();
+  }
+  return {
+    dispose,
+    setMoving(next: boolean) {
+      if (moving === next) return;
+      moving = next;
+      setPointerTracking(next);
+      sync();
+    },
   };
 }
 
@@ -389,7 +401,7 @@ export function decoratePreview(
   moving: boolean,
 ) {
   if (Platform.OS === "web" && root && card && (values.glow || values.rim))
-    return mountOptics(root as unknown as Layer, card as unknown as Layer, values, moving);
+    return mountOptics(root as unknown as Layer, card as unknown as Layer, values, moving).dispose;
 }
 
 const inputSelector = '[data-testid="message-input-root"]';
@@ -397,7 +409,7 @@ const trackSelector = '[data-testid="composer-track-scroll"]';
 
 // Bind only the input sharing this particular pill's composer track. A split workspace can
 // contain multiple conversations, including two views of one agent.
-export function decorateComposer(view: View | null, values: ComposerAppearance, moving: boolean) {
+export function decorateComposer(view: View | null, values: ComposerAppearance) {
   if (Platform.OS !== "web" || !view || (!values.glow && !values.rim)) return;
   const anchor = view as unknown as Layer;
   const track = anchor.closest?.(trackSelector);
@@ -411,7 +423,8 @@ export function decorateComposer(view: View | null, values: ComposerAppearance, 
   if (!scope || scope.querySelectorAll(trackSelector).length !== 1) return;
   const region = scope;
   let current: Layer | null = null;
-  let release: (() => void) | undefined;
+  let optics: ReturnType<typeof mountOptics> | undefined;
+  let moving = false;
   function sync() {
     const roots = region.querySelectorAll(inputSelector);
     const root = roots.length === 1 ? roots[0] : null;
@@ -434,9 +447,9 @@ export function decorateComposer(view: View | null, values: ComposerAppearance, 
       }
     }
     if (current === card) return;
-    release?.();
+    optics?.dispose();
     current = card;
-    release =
+    optics =
       card && root
         ? mountOptics(
             root,
@@ -455,9 +468,15 @@ export function decorateComposer(view: View | null, values: ComposerAppearance, 
     attributeFilter: ["data-testid"],
   });
   sync();
-  return () => {
-    changes.disconnect();
-    release?.();
+  return {
+    setMoving(next: boolean) {
+      moving = next;
+      optics?.setMoving(next);
+    },
+    dispose() {
+      changes.disconnect();
+      optics?.dispose();
+    },
   };
 }
 
@@ -527,10 +546,23 @@ export function decorateDraft(
   strength: Appearance["strength"],
   speed: Appearance["speed"],
   moving: boolean,
+  curtain: boolean,
   foreground: string,
 ) {
+  const field = mountDraftField(view, context, foreground);
+  field?.update(palette, lamps, strength, speed, moving, curtain);
+  return field?.dispose;
+}
+
+export function mountDraftField(
+  view: View | null,
+  context: "draft" | "new-workspace" | "preview",
+  foreground: string,
+  onAvailability?: (available: boolean) => void,
+) {
   if (Platform.OS !== "web" || !view) return;
-  const host = draftDock(view as unknown as Layer, context);
+  const anchor = view as unknown as Layer;
+  const host = context === "preview" ? anchor : draftDock(anchor, context);
   if (!host) return;
   const doc = host.ownerDocument,
     canvas = doc.createElement("canvas");
@@ -543,14 +575,22 @@ export function decorateDraft(
     height: "100%",
     pointerEvents: "none",
   });
-  if (moving && context === "new-workspace") canvas.style.webkitAppRegion = "no-drag";
   host.prepend(canvas);
 
   const trail: FieldMark[] = [],
     waves: FieldMark[] = [];
   const trailData = new Float32Array(18),
     waveData = new Float32Array(12);
-  const pace = period[speed] / period.normal;
+  let pace = 1,
+    moving = false;
+  let lighting:
+    | {
+        palette: Appearance["palette"];
+        lamps: readonly string[];
+        strength: Appearance["strength"];
+        curtain: boolean;
+      }
+    | undefined;
   let renderer: ReturnType<typeof createDraftField> = null;
   let gl: Parameters<typeof createDraftField>[0] | null = null;
   let tried = false,
@@ -573,7 +613,7 @@ export function decorateDraft(
   }
   function draw(now: number) {
     frame = 0;
-    if (!visible || doc.hidden) return;
+    if (!lighting || !visible || doc.hidden) return;
     if (!tried) {
       tried = true;
       gl = canvas.getContext("webgl2", {
@@ -584,17 +624,14 @@ export function decorateDraft(
         powerPreference: "low-power",
       });
       const atlas = gl && makeGlyphAtlas(doc, foreground);
-      renderer =
-        gl && atlas
-          ? createDraftField(
-              gl,
-              palettes[palette],
-              lamps,
-              intensity[strength],
-              atlas.canvas,
-              atlas.ink,
-            )
-          : null;
+      renderer = gl && atlas ? createDraftField(gl, atlas.canvas, atlas.ink) : null;
+      renderer?.setColors(
+        palettes[lighting.palette],
+        lighting.lamps,
+        intensity[lighting.strength],
+        lighting.curtain,
+      );
+      onAvailability?.(Boolean(renderer));
     }
     if (!renderer) return;
     if (dirty || now - last >= 1000 / 30 - 1) {
@@ -622,7 +659,7 @@ export function decorateDraft(
   }
   function record(event: PointerSample, click: boolean) {
     if (!visible || doc.hidden) return;
-    if (event.target?.closest?.(controls)) {
+    if (context !== "preview" && event.target?.closest?.(controls)) {
       if (!click) leave();
       return;
     }
@@ -683,24 +720,58 @@ export function decorateDraft(
   doc.addEventListener("visibilitychange", sync);
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", restored);
-  if (moving) {
-    host.addEventListener("pointerleave", leave);
-    host.addEventListener("pointermove", move);
-    host.addEventListener("click", click);
-  }
-  return () => {
-    visible = false;
-    sync();
-    intersection.disconnect();
-    resize.disconnect();
-    doc.removeEventListener("visibilitychange", sync);
-    host.removeEventListener("pointerleave", leave);
-    host.removeEventListener("pointermove", move);
-    host.removeEventListener("click", click);
-    canvas.removeEventListener("webglcontextlost", lost);
-    canvas.removeEventListener("webglcontextrestored", restored);
-    renderer?.dispose();
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    canvas.remove();
+  return {
+    update(
+      palette: Appearance["palette"],
+      lamps: readonly string[],
+      strength: Appearance["strength"],
+      speed: Appearance["speed"],
+      animate: boolean,
+      curtain: boolean,
+    ) {
+      if (
+        !lighting ||
+        lighting.palette !== palette ||
+        lighting.lamps !== lamps ||
+        lighting.strength !== strength ||
+        lighting.curtain !== curtain
+      ) {
+        lighting = { palette, lamps, strength, curtain };
+        renderer?.setColors(palettes[palette], lamps, intensity[strength], curtain);
+      }
+      pace = period[speed] / period.normal;
+      if (animate !== moving) {
+        moving = animate;
+        if (context === "new-workspace") canvas.style.webkitAppRegion = moving ? "no-drag" : "";
+        if (moving) {
+          host.addEventListener("pointerleave", leave);
+          host.addEventListener("pointermove", move);
+          host.addEventListener("click", click);
+        } else {
+          host.removeEventListener("pointerleave", leave);
+          host.removeEventListener("pointermove", move);
+          host.removeEventListener("click", click);
+          trail.length = 0;
+          waves.length = 0;
+        }
+      }
+      last = -Infinity;
+      queue();
+    },
+    dispose() {
+      visible = false;
+      sync();
+      intersection.disconnect();
+      resize.disconnect();
+      doc.removeEventListener("visibilitychange", sync);
+      host.removeEventListener("pointerleave", leave);
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("click", click);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+      renderer?.dispose();
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
+    },
   };
 }

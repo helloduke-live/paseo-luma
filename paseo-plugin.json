@@ -8,13 +8,17 @@
   "translations": {
     "zh-CN": {
       "name": "Luma",
-      "description": "为 Paseo 的 Agent 输入框添加流光描边与光晕，并在新工作区显示可互动的渐变背景。"
+      "description": "为 Paseo 的 Agent 输入框添加流光描边与光晕，并在新工作区显示可互动的渐变背景。",
+      "media": [
+        "marketplace/screenshots/new-workspace.png",
+        "marketplace/screenshots/composer.png",
+        "marketplace/screenshots/settings.png"
+      ]
     }
   },
   "media": [
     "marketplace/screenshots/new-workspace.png",
     "marketplace/screenshots/composer.png",
-    "marketplace/screenshots/settings-en.png",
-    "marketplace/screenshots/settings.png"
+    "marketplace/screenshots/settings-en.png"
   ]
 }

@@ -1,3 +1,4 @@
+import { auroraCurtain } from "./aurora-curtain";
 import { createFieldProgram, type GL } from "./light-field";
 
 export const glyphs = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -9,6 +10,7 @@ precision highp float;
 uniform vec2 extent, resolution;
 uniform vec3 lamps[3], colors[3], trails[6], rings[4], foreground;
 uniform float power, phase, entrance;
+uniform bool curtain;
 uniform sampler2D atlas;
 out vec4 pixel;
 float hash(vec2 cell) {
@@ -16,6 +18,7 @@ float hash(vec2 cell) {
   p+=dot(p,p.yzx+33.33);
   return fract((p.x+p.y)*p.z);
 }
+${auroraCurtain}
 void main() {
   vec2 uv = vec2(gl_FragCoord.x/resolution.x,1.-gl_FragCoord.y/resolution.y);
   vec2 p = uv*extent;
@@ -71,7 +74,13 @@ void main() {
   float shade=dark*.73*(1.-smoothstep(.18,.87,uv.y));
   vec4 base=vec4(vec3(.009,.011,.019)*shade,shade);
   // Elliptical pools overlap at different depths, with soft shoulders and a low bright core.
-  if(uv.y>.54) {
+  if(curtain) {
+    float height=(1.-uv.y)/.48;
+    float x=(uv.x-.5)*max(1.,extent.x/1500.)+.5;
+    vec4 light=curtainLight(x,height,phase,lamps[0],lamps[1],lamps[2]);
+    float haze=light.a*(.36+.52*power)*smoothstep(.34,.70,uv.y);
+    base=base*(1.-haze)+vec4(light.rgb*haze,haze);
+  } else if(uv.y>.54) {
     float x=uv.x, y=1.-uv.y;
     float edge=smoothstep(.54,.76,uv.y);
     vec2 cool=vec2((x-.28-.19*sin(phase))*2.7,(y+.025)*5.5);
@@ -89,14 +98,7 @@ void main() {
   pixel=base*(1.-ink)+vec4(inkColor*ink,ink);
 }`;
 
-export function createDraftField(
-  gl: GL,
-  colors: readonly string[],
-  lamps: readonly string[],
-  power: number,
-  atlas: object,
-  foreground: Uint8ClampedArray,
-) {
+export function createDraftField(gl: GL, atlas: object, foreground: Uint8ClampedArray) {
   const program = createFieldProgram(gl, fragment);
   if (!program) return null;
   const texture = gl.createTexture();
@@ -116,23 +118,31 @@ export function createDraftField(
     entrance = loc("entrance"),
     trails = loc("trails[0]"),
     rings = loc("rings[0]");
-  for (const [uniform, stops] of [
-    ["colors", colors],
-    ["lamps", lamps],
-  ] as const) {
-    stops.forEach((hex, i) => {
-      const n = parseInt(hex.slice(1), 16);
-      gl.uniform3f(
-        loc(`${uniform}[${i}]`),
-        (n >> 16) / 255,
-        ((n >> 8) & 255) / 255,
-        (n & 255) / 255,
-      );
-    });
-  }
-  gl.uniform1f(loc("power"), power);
   gl.uniform3f(loc("foreground"), foreground[0] / 255, foreground[1] / 255, foreground[2] / 255);
   return {
+    setColors(
+      colors: readonly string[],
+      lamps: readonly string[],
+      power: number,
+      curtain: boolean,
+    ) {
+      for (const [uniform, stops] of [
+        ["colors", colors],
+        ["lamps", lamps],
+      ] as const) {
+        stops.forEach((hex, i) => {
+          const n = parseInt(hex.slice(1), 16);
+          gl.uniform3f(
+            loc(`${uniform}[${i}]`),
+            (n >> 16) / 255,
+            ((n >> 8) & 255) / 255,
+            (n & 255) / 255,
+          );
+        });
+      }
+      gl.uniform1f(loc("power"), power);
+      gl.uniform1i(loc("curtain"), Number(curtain));
+    },
     resize(w: number, h: number, cssW: number, cssH: number) {
       gl.viewport(0, 0, w, h);
       gl.uniform2f(resolution, w, h);

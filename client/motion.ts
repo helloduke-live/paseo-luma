@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { Appearance } from "./appearance";
 import { AccessibilityInfo } from "react-native";
 
 // Keep one platform listener across all mounted pills, including split panes.
@@ -45,6 +46,9 @@ function subscribeMotion(listener: () => void) {
 }
 
 const getReducedMotion = () => reducedMotion;
-export function useReducedMotion() {
-  return useSyncExternalStore(subscribeMotion, getReducedMotion, () => true);
+export function usePlayback(playback: Appearance["playback"] | undefined, running = false) {
+  const reduced = useSyncExternalStore(subscribeMotion, getReducedMotion, () => true);
+  return (
+    playback === "on" || (playback === "running" && running) || (playback === "system" && !reduced)
+  );
 }

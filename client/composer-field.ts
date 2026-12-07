@@ -1,3 +1,5 @@
+import { auroraCurtain } from "./aurora-curtain";
+
 export function composerPadding(glow: boolean, panoramic: boolean) {
   return glow ? { x: 64, top: panoramic ? 208 : 96, bottom: 24 } : { x: 0, top: 0, bottom: 0 };
 }
@@ -24,6 +26,13 @@ vec3 spectrum(float lane) {
 // Each material returns its local colour and emission. Only the selected
 // material is compiled; the breathing field, for example, has no traveling crest.
 const materials = {
+  curtain:
+    auroraCurtain +
+    `
+vec4 material(vec2 p, vec2 uv) {
+  float height = -p.y / mix(96.,208.,panoramic);
+  return curtainLight(fieldX(uv.x),height,phase*.24,teal,violet,rose);
+}`,
   blend: `
 vec4 material(vec2 p, vec2 uv) {
   float x = fieldX(uv.x);

@@ -2,9 +2,9 @@ Luma adds a moving halo and a fine illuminated border to the agent composer in P
 
 ## Appearance
 
-Open **Luma** above an agent composer, or open the plugin’s appearance panel in Paseo settings. The panel follows Paseo’s interface language. It supports English and Simplified Chinese, with English as the fallback for other languages. Preview four composer effects, choose a palette and adjust the speed and intensity. The composer glow, border and interactive background each have their own switch.
+Open **Luma** above an agent composer, or open the plugin’s appearance panel in Paseo settings. The panel follows Paseo’s interface language. It supports English and Simplified Chinese, with English as the fallback for other languages. On desktop and web, choose from six composer color cards and preview five effects, including Aurora curtains. Adjust the speed and intensity, or click the New workspace preview to try a ripple. The composer glow, border and interactive background each have their own switch.
 
-New workspace has five gradient choices. The default follows the composer palette. Four additional palettes range from cyan and violet to amber, sage or indigo. Animation follows the device’s reduced-motion preference by default. Choose the static option to keep the letters and light in place.
+New workspace has five gradient choices. The default follows the composer palette. Four additional palettes range from cyan and violet to amber, sage or indigo. New workspace and its preview always animate while the interactive background is enabled. Playback preferences apply to agent chats.
 
 ## Compatibility
 

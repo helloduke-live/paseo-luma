@@ -1,10 +1,10 @@
 import { defineSettings } from "@getpaseo/plugin";
 import { z } from "zod";
 
-export const effectIds = ["firefly", "blend", "breathe", "wave"] as const;
-export const paletteIds = ["aurora", "dusk", "lagoon"] as const;
+export const effectIds = ["firefly", "blend", "breathe", "wave", "curtain"] as const;
+export const paletteIds = ["aurora", "dusk", "lagoon", "glacier", "gilded", "orchid"] as const;
 export const strengthIds = ["soft", "medium", "bright"] as const;
-export const playbackIds = ["system", "on", "off"] as const;
+export const playbackIds = ["system", "on", "running", "off"] as const;
 export const speedIds = ["slow", "normal", "fast"] as const;
 const effectStyle = z.enum(effectIds);
 export const migrationError = "Unsupported Luma appearance settings version";
@@ -50,6 +50,9 @@ export const palettes = {
   aurora: ["#37cfc1", "#8783f6", "#e986b3"],
   dusk: ["#faab70", "#ee789f", "#967bdb"],
   lagoon: ["#48c6a0", "#50afea", "#7295ea"],
+  glacier: ["#4875d8", "#85c9ef", "#c5e9ee"],
+  gilded: ["#af6a3c", "#e5ad51", "#e9d58d"],
+  orchid: ["#8857c6", "#c777ce", "#edafc9"],
 } as const;
 export type ComposerAppearance = Omit<Appearance, "draftBackground" | "workspaceGradient">;
 

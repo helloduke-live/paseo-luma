@@ -102,6 +102,7 @@ export interface GL {
   deleteProgram(program: object | null): void;
   getUniformLocation(program: object, name: string): object | null;
   uniform3fv(location: object | null, values: Float32Array): void;
+  uniform1i(location: object | null, x: number): void;
   uniform1f(location: object | null, x: number): void;
   uniform2f(location: object | null, x: number, y: number): void;
   uniform3f(location: object | null, x: number, y: number, z: number): void;

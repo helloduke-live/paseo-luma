@@ -25,12 +25,16 @@
   "rim": "圆角流光描边",
   "workspaceGradients": "新工作区渐变",
   "playbackTitle": "播放偏好",
-  "playbackLabel": "动画播放",
+  "playbackLabel": "动画播放（仅 Agent 对话）",
+  "workspacePlaybackHint": "开启互动背景后，新工作区及其预览始终播放。",
   "staticHint": "当前为静止画面。选择「始终播放」可查看所选速度。",
   "palette": {
     "aurora": "极光 · 青紫粉",
     "dusk": "晚霞 · 橙粉紫",
-    "lagoon": "海湾 · 绿青蓝"
+    "lagoon": "海湾 · 绿青蓝",
+    "glacier": "冰川 · 钴蓝天青",
+    "gilded": "流金 · 铜金琥珀",
+    "orchid": "幽兰 · 兰紫玫粉"
   },
   "strength": {
     "soft": "柔和",
@@ -40,13 +44,15 @@
   "playback": {
     "system": "跟随系统",
     "on": "始终播放",
+    "running": "仅在 Agent 运行时播放",
     "off": "始终静止"
   },
   "effect": {
     "firefly": "流萤光场",
     "blend": "渐变",
     "breathe": "呼吸",
-    "wave": "波浪"
+    "wave": "波浪",
+    "curtain": "极光帷幕"
   },
   "speed": {
     "slow": "慢速",
@@ -59,5 +65,9 @@
     "amber": "琥珀暮光",
     "grove": "松林薄雾",
     "moon": "靛蓝月色"
-  }
+  },
+  "agentPalette": "Agent 配色",
+  "workspacePreview": "新工作区预览",
+  "workspaceOff": "新对话互动背景已关闭",
+  "webglUnavailable": "当前设备无法使用 WebGL2"
 }

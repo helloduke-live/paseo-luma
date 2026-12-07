@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { View, StyleSheet } from "react-native";
 import { type PluginHostProps, useComposer, useSettings } from "@getpaseo/plugin/client";
 import { appearance, gradientColors } from "./appearance";
-import { useReducedMotion } from "./motion";
+import { usePlayback } from "./motion";
 import { decorateDraft } from "./web";
 
 const styles = StyleSheet.create({ anchor: { width: 0, height: 0, position: "absolute" } });
@@ -25,10 +25,10 @@ function FieldAnchor({
   context: "draft" | "new-workspace";
 }) {
   const settings = useSettings(appearance);
-  const reduced = useReducedMotion();
   const ref = useRef<View>(null);
   const values = settings.status === "ready" ? settings.values : undefined;
   const enabled = values?.draftBackground;
+  const curtain = values?.effect === "curtain";
   const { palette, strength, speed, playback } = values ?? {};
   const lamps =
     values &&
@@ -36,7 +36,7 @@ function FieldAnchor({
       context === "new-workspace" ? values.workspaceGradient : "linked",
       values.palette,
     );
-  const moving = playback === "on" || (playback === "system" && !reduced);
+  const moving = usePlayback(context === "new-workspace" ? "on" : playback);
   useEffect(() => {
     if (enabled && palette && lamps && strength && speed)
       return decorateDraft(
@@ -47,9 +47,10 @@ function FieldAnchor({
         strength,
         speed,
         moving,
+        curtain,
         foreground,
       );
-  }, [enabled, context, palette, lamps, strength, speed, moving, foreground]);
+  }, [enabled, context, palette, lamps, strength, speed, moving, curtain, foreground]);
   return enabled ? (
     <View ref={ref} collapsable={false} pointerEvents="none" style={styles.anchor} />
   ) : null;

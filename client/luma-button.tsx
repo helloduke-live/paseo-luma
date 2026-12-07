@@ -1,6 +1,6 @@
 import type { PluginText } from "@getpaseo/plugin";
 import { messages } from "./messages";
-import { useReducedMotion } from "./motion";
+import { usePlayback } from "./motion";
 import { appearance, intensity, palettes, period } from "./appearance";
 import { decorateComposer } from "./web";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,13 +19,12 @@ export function makeLumaButton(
   function LumaIcon({ size, theme }: PluginButtonIconProps) {
     const settings = useSettings(appearance);
     const running = useAgent(agentId, (agent) => agent.status === "running") === true;
-    const reduced = useReducedMotion();
     const view = useRef<View>(null);
     const [progress] = useState(() => new Animated.Value(1));
     const values = settings.status === "ready" ? settings.values : undefined;
     const { palette, glow, rim, playback, effect, strength, speed } = values ?? {};
-    const moving = playback === "on" || (playback === "system" && !reduced);
-    useEffect(() => {
+    const moving = usePlayback(playback, running);
+    const composer = useMemo(() => {
       if (
         palette === undefined ||
         glow === undefined ||
@@ -36,12 +35,21 @@ export function makeLumaButton(
         speed === undefined
       )
         return;
-      return decorateComposer(
-        view.current,
-        { palette, glow, rim, playback, effect, strength, speed },
-        moving,
-      );
-    }, [palette, glow, rim, playback, effect, strength, speed, moving]);
+      return { palette, glow, rim, playback, effect, strength, speed };
+    }, [palette, glow, rim, playback, effect, strength, speed]);
+    const decoration = useRef<ReturnType<typeof decorateComposer>>(undefined);
+    useEffect(() => {
+      if (!composer) return;
+      const field = decorateComposer(view.current, composer);
+      decoration.current = field;
+      return () => {
+        field?.dispose();
+        decoration.current = undefined;
+      };
+    }, [composer]);
+    useEffect(() => {
+      decoration.current?.setMoving(moving);
+    }, [composer, moving]);
 
     useEffect(() => {
       if (!moving || !running || !speed) return;

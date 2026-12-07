@@ -1,5 +1,5 @@
-import { useReducedMotion } from "./motion";
-import { useEffect, useMemo, useRef } from "react";
+import { usePlayback } from "./motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation, useSettings, type PluginSurfaceProps } from "@getpaseo/plugin/client";
 import {
   SettingsAction,
@@ -23,7 +23,7 @@ import {
   type Appearance,
 } from "./appearance";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { decoratePreview } from "./web";
+import { decoratePreview, mountDraftField } from "./web";
 
 import { messages } from "./messages";
 
@@ -43,7 +43,17 @@ function ComposerPreview({
   const { t } = useTranslation(messages);
   const root = useRef<View>(null);
   const card = useRef<View>(null);
-  useEffect(() => decoratePreview(root.current, card.current, values, moving), [values, moving]);
+  const { palette: paletteId, effect: effectId, speed, strength, glow, rim, playback } = values;
+  useEffect(
+    () =>
+      decoratePreview(
+        root.current,
+        card.current,
+        { palette: paletteId, effect: effectId, speed, strength, glow, rim, playback },
+        moving,
+      ),
+    [paletteId, effectId, speed, strength, glow, rim, playback, moving],
+  );
   const effect = t(`effect.${values.effect}`);
   const palette = t(`palette.${values.palette}`);
   const swatches = useMemo(
@@ -132,31 +142,90 @@ function SpeedControl({
   );
 }
 
-function WorkspaceGradients({
+function WorkspacePreview({
   styles,
-  palette,
+  values,
+  foreground,
+}: {
+  styles: PanelStyles;
+  values: Appearance;
+  foreground: string;
+}) {
+  const { t } = useTranslation(messages);
+  const ref = useRef<View>(null);
+  const field = useRef<ReturnType<typeof mountDraftField>>(undefined);
+  const [available, setAvailable] = useState(true);
+  const { draftBackground, palette, workspaceGradient, strength, speed } = values;
+  const curtain = values.effect === "curtain";
+  useEffect(() => {
+    if (!draftBackground) return;
+    const renderer = mountDraftField(ref.current, "preview", foreground, setAvailable);
+    field.current = renderer;
+    return () => {
+      renderer?.dispose();
+      field.current = undefined;
+    };
+  }, [draftBackground, foreground]);
+  useEffect(() => {
+    field.current?.update(
+      palette,
+      gradientColors(workspaceGradient, palette),
+      strength,
+      speed,
+      true,
+      curtain,
+    );
+  }, [draftBackground, foreground, palette, workspaceGradient, strength, speed, curtain]);
+  return (
+    <View
+      ref={ref}
+      collapsable={false}
+      testID="luma-workspace-preview"
+      accessibilityRole="image"
+      accessibilityLabel={t("workspacePreview")}
+      style={styles.workspacePreview}
+    >
+      <Text pointerEvents="none" style={styles.caption}>
+        {t("workspacePreview")}
+      </Text>
+      {(!draftBackground || !available) && (
+        <Text pointerEvents="none" style={styles.previewStatus}>
+          {t(draftBackground ? "webglUnavailable" : "workspaceOff")}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+interface ColorOption<Id extends string> {
+  value: Id;
+  label: string;
+  colors: readonly string[];
+}
+function ColorCards<Id extends string>({
+  styles,
+  options,
   value,
   disabled,
   onChange,
 }: {
   styles: PanelStyles;
-  palette: Appearance["palette"];
-  value: Appearance["workspaceGradient"];
+  options: readonly ColorOption<Id>[];
+  value: Id;
   disabled: boolean;
-  onChange: (gradient: Appearance["workspaceGradient"]) => void;
+  onChange: (id: Id) => void;
 }) {
-  const { t } = useTranslation(messages);
   const choices = useMemo(
     () =>
-      gradientIds.map((id) => {
+      options.map(({ value: id, label, colors }) => {
         const selected = value === id;
-        const colors = gradientColors(id, palette);
         const strip = {
           backgroundColor: colors[0],
           backgroundImage: `linear-gradient(105deg, ${colors.join(", ")})`,
         };
         return {
           id,
+          label,
           selected,
           state: { selected, disabled },
           strip: [styles.gradientStrip, strip],
@@ -168,7 +237,7 @@ function WorkspaceGradients({
           ],
         };
       }),
-    [value, palette, styles, disabled, onChange],
+    [value, options, styles, disabled, onChange],
   );
   return (
     <View style={styles.gradients}>
@@ -176,7 +245,7 @@ function WorkspaceGradients({
         <Pressable
           key={choice.id}
           accessibilityRole="button"
-          accessibilityLabel={t(`gradient.${choice.id}`)}
+          accessibilityLabel={choice.label}
           accessibilityState={choice.state}
           disabled={disabled}
           onPress={choice.choose}
@@ -184,12 +253,49 @@ function WorkspaceGradients({
         >
           <View style={choice.strip} />
           <View style={styles.gradientLabel}>
-            <Text style={styles.gradientName}>{t(`gradient.${choice.id}`)}</Text>
+            <Text style={styles.gradientName}>{choice.label}</Text>
             {choice.selected && <Text style={styles.gradientName}>✓</Text>}
           </View>
         </Pressable>
       ))}
     </View>
+  );
+}
+
+function WorkspaceAppearance({
+  styles,
+  values,
+  foreground,
+  disabled,
+  onChange,
+}: {
+  styles: PanelStyles;
+  values: Appearance;
+  foreground: string;
+  disabled: boolean;
+  onChange: (id: Appearance["workspaceGradient"]) => void;
+}) {
+  const { t } = useTranslation(messages);
+  const gradientOptions = useMemo(
+    () =>
+      gradientIds.map((value) => ({
+        value,
+        label: t(`gradient.${value}`),
+        colors: gradientColors(value, values.palette),
+      })),
+    [values.palette, t],
+  );
+  return (
+    <SettingsSection title={t("workspaceGradients")}>
+      <WorkspacePreview styles={styles} values={values} foreground={foreground} />
+      <ColorCards
+        styles={styles}
+        options={gradientOptions}
+        value={values.workspaceGradient}
+        disabled={disabled}
+        onChange={onChange}
+      />
+    </SettingsSection>
   );
 }
 
@@ -206,6 +312,23 @@ function createStyles({ colors }: Theme) {
       paddingTop: 14,
       paddingBottom: 20,
       gap: 26,
+    },
+    workspacePreview: {
+      height: 158,
+      backgroundColor: colors.surface0,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 14,
+      overflow: "hidden",
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      marginBottom: 8,
+    },
+    previewStatus: {
+      color: colors.foregroundMuted,
+      alignSelf: "center",
+      marginVertical: "auto",
+      fontSize: 13,
     },
     previewRoot: { width: "100%", maxWidth: 420, alignSelf: "center" },
     previewCard: {
@@ -271,13 +394,16 @@ function createStyles({ colors }: Theme) {
 
 export function AppearanceSettings({ theme }: PluginSurfaceProps) {
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const reduced = useReducedMotion();
   const state = useSettings(appearance);
   const { t } = useTranslation(messages);
   const options = useMemo(
     () => ({
       effect: effectIds.map((value) => ({ value, label: t(`effect.${value}`) })),
-      palette: paletteIds.map((value) => ({ value, label: t(`palette.${value}`) })),
+      palette: paletteIds.map((value) => ({
+        value,
+        label: t(`palette.${value}`),
+        colors: palettes[value],
+      })),
       strength: strengthIds.map((value) => ({ value, label: t(`strength.${value}`) })),
       playback: playbackIds.map((value) => ({ value, label: t(`playback.${value}`) })),
     }),
@@ -302,6 +428,7 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
       speed: field("speed"),
     };
   }, [state]);
+  const moving = usePlayback(state.status === "ready" ? state.values.playback : undefined);
   if (state.status === "loading") return <SettingsRow label={t("loading")} />;
   if (state.status !== "ready")
     return (
@@ -318,14 +445,20 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
     );
   const { values, saving } = state;
   const web = Platform.OS === "web";
+  const nativeHint = moving ? undefined : t("staticHint");
   return (
     <View style={styles.panel}>
+      {web && <ComposerPreview styles={styles} values={values} moving={moving} />}
       {web && (
-        <ComposerPreview
-          styles={styles}
-          values={values}
-          moving={values.playback === "on" || (values.playback === "system" && !reduced)}
-        />
+        <SettingsSection title={t("agentPalette")}>
+          <ColorCards
+            styles={styles}
+            value={values.palette}
+            options={options.palette}
+            disabled={saving}
+            onChange={controls.palette}
+          />
+        </SettingsSection>
       )}
       <SettingsSection title={t("speedTitle")}>
         <SpeedControl
@@ -346,13 +479,15 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
               onValueChange={controls.effect}
             />
           )}
-          <SettingsSelect
-            label={t("paletteLabel")}
-            options={options.palette}
-            value={values.palette}
-            disabled={saving}
-            onValueChange={controls.palette}
-          />
+          {!web && (
+            <SettingsSelect
+              label={t("paletteLabel")}
+              options={options.palette}
+              value={values.palette}
+              disabled={saving}
+              onValueChange={controls.palette}
+            />
+          )}
           <SettingsSelect
             label={t("strengthLabel")}
             options={options.strength}
@@ -388,25 +523,19 @@ export function AppearanceSettings({ theme }: PluginSurfaceProps) {
         </SettingsCard>
       </SettingsSection>
       {web && (
-        <SettingsSection title={t("workspaceGradients")}>
-          <WorkspaceGradients
-            styles={styles}
-            palette={values.palette}
-            value={values.workspaceGradient}
-            disabled={saving}
-            onChange={controls.workspaceGradient}
-          />
-        </SettingsSection>
+        <WorkspaceAppearance
+          styles={styles}
+          values={values}
+          foreground={theme.colors.foreground}
+          disabled={saving}
+          onChange={controls.workspaceGradient}
+        />
       )}
       <SettingsSection title={t("playbackTitle")}>
         <SettingsCard>
           <SettingsSelect
             label={t("playbackLabel")}
-            hint={
-              values.playback === "off" || (values.playback === "system" && reduced)
-                ? t("staticHint")
-                : undefined
-            }
+            hint={web ? t("workspacePlaybackHint") : nativeHint}
             options={options.playback}
             value={values.playback}
             disabled={saving}

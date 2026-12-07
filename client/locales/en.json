@@ -25,12 +25,16 @@
   "rim": "Animated border",
   "workspaceGradients": "New workspace gradient",
   "playbackTitle": "Playback preferences",
-  "playbackLabel": "Animation playback",
+  "playbackLabel": "Animation playback (agent chats only)",
+  "workspacePlaybackHint": "New workspace and its preview always animate while the interactive background is enabled.",
   "staticHint": "Motion is off. Choose “Always animate” to see the selected speed.",
   "palette": {
     "aurora": "Aurora · teal, violet, pink",
     "dusk": "Sunset · orange, pink, violet",
-    "lagoon": "Lagoon · green, cyan, blue"
+    "lagoon": "Lagoon · green, cyan, blue",
+    "glacier": "Glacier · cobalt, sky, ice",
+    "gilded": "Gilded · copper, amber, gold",
+    "orchid": "Orchid · violet, lilac, rose"
   },
   "strength": {
     "soft": "Soft",
@@ -40,13 +44,15 @@
   "playback": {
     "system": "Follow system",
     "on": "Always animate",
+    "running": "Only while the agent is running",
     "off": "Always still"
   },
   "effect": {
     "firefly": "Fireflies",
     "blend": "Gradient",
     "breathe": "Breathing",
-    "wave": "Waves"
+    "wave": "Waves",
+    "curtain": "Aurora curtains"
   },
   "speed": {
     "slow": "Slow",
@@ -59,5 +65,9 @@
     "amber": "Amber dusk",
     "grove": "Forest mist",
     "moon": "Indigo moon"
-  }
+  },
+  "agentPalette": "Agent palette",
+  "workspacePreview": "New workspace preview",
+  "workspaceOff": "Interactive background is off",
+  "webglUnavailable": "WebGL2 is unavailable on this device"
 }
